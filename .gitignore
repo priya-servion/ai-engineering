@@ -13,6 +13,11 @@ venv/
 emails.log
 notes.txt
 
-
 # Day 6: scratchpad written by chat.py (the one in sample_outputs/ is kept)
 day06-context-engineering/agent_scratchpad.md
+
+# Day 7: vector data and C# build output
+qdrant_data/
+qdrant_storage/
+bin/
+obj/

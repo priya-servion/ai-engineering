@@ -1,0 +1,6 @@
+fastapi[standard]
+qdrant-client
+langchain-text-splitters
+pypdf
+httpx
+pytest

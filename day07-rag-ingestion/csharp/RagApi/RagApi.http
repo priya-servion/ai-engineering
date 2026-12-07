@@ -1,0 +1,30 @@
+# Sample requests - open in VS Code (REST Client extension) or Visual Studio
+@host = http://localhost:5000
+
+GET {{host}}/health
+
+###
+POST {{host}}/documents
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="architecture.md"
+Content-Type: text/markdown
+
+< ../../sample_docs/architecture.md
+--boundary--
+
+###
+GET {{host}}/documents
+
+###
+POST {{host}}/search
+Content-Type: application/json
+
+{ "question": "How does authentication work?", "topK": 2 }
+
+###
+POST {{host}}/ask
+Content-Type: application/json
+
+{ "question": "I cannot log in anymore. What should I do?" }
