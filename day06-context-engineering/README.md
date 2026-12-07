@@ -18,9 +18,6 @@ The design is in [WORKFLOW.md](WORKFLOW.md).
 | `run_samples.py` | Runs a sample conversation and saves it to `sample_outputs/` |
 | `llm.py` | OpenAI-compatible client (Ollama by default) |
 
-The video uses Semantic Kernel's `ChatHistorySummarizationReducer`; `history.py`
-does the same thing in plain Python so every step is visible.
-
 ## Run
 
 ```bash
