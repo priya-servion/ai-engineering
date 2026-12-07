@@ -12,3 +12,7 @@ venv/
 *.db
 emails.log
 notes.txt
+
+
+# Day 6: scratchpad written by chat.py (the one in sample_outputs/ is kept)
+day06-context-engineering/agent_scratchpad.md
