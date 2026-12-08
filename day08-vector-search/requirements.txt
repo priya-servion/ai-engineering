@@ -1,0 +1,7 @@
+numpy
+matplotlib
+sentence-transformers
+faiss-cpu
+chromadb
+# optional, only for pinecone_search.py
+pinecone
