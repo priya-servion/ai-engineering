@@ -1,0 +1,240 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1263 >>
+stream
+BT
+/F2 16 Tf
+50 790 Td
+(Acme Corp Employee Handbook) Tj
+ET
+BT
+/F1 11 Tf
+50 756 Td
+(This handbook explains the main policies for all Acme Corp employees: annual leave,) Tj
+ET
+BT
+/F1 11 Tf
+50 740 Td
+(remote work, IT security and expense claims. It applies to full-time and part-time staff) Tj
+ET
+BT
+/F1 11 Tf
+50 724 Td
+(in every office. Questions about any policy should go to the People team at) Tj
+ET
+BT
+/F1 11 Tf
+50 708 Td
+(people@acme.example. The handbook is reviewed every year in January; this is the 2026) Tj
+ET
+BT
+/F1 11 Tf
+50 692 Td
+(edition.) Tj
+ET
+BT
+/F2 11 Tf
+50 666 Td
+(Section 1 - Annual Leave) Tj
+ET
+BT
+/F1 11 Tf
+50 650 Td
+(Full-time employees get 24 days of paid annual leave per calendar year, plus public) Tj
+ET
+BT
+/F1 11 Tf
+50 634 Td
+(holidays. Part-time employees get leave in proportion to their contracted hours. Leave) Tj
+ET
+BT
+/F1 11 Tf
+50 618 Td
+(requests must be submitted in the HR portal at least 10 working days in advance, and) Tj
+ET
+BT
+/F1 11 Tf
+50 602 Td
+(approved by your line manager. Up to 5 unused days can be carried over to the next year;) Tj
+ET
+BT
+/F1 11 Tf
+50 586 Td
+(any extra days are lost on 31 March. Sick leave is separate from annual leave and is) Tj
+ET
+BT
+/F1 11 Tf
+50 570 Td
+(covered in the attendance policy.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1246 >>
+stream
+BT
+/F2 16 Tf
+50 790 Td
+(Section 2 - Remote Work) Tj
+ET
+BT
+/F1 11 Tf
+50 756 Td
+(Employees may work remotely up to 3 days per week with their manager's agreement. Core) Tj
+ET
+BT
+/F1 11 Tf
+50 740 Td
+(hours are 10:00 to 16:00 local time, when everyone must be reachable on chat. Working) Tj
+ET
+BT
+/F1 11 Tf
+50 724 Td
+(remotely from another country is allowed for a maximum of 20 working days per year and) Tj
+ET
+BT
+/F1 11 Tf
+50 708 Td
+(needs written approval from both your manager and the People team, because of tax and) Tj
+ET
+BT
+/F1 11 Tf
+50 692 Td
+(data protection rules. Company laptops must always be used on a secure network; public) Tj
+ET
+BT
+/F1 11 Tf
+50 676 Td
+(Wi-Fi is only allowed with the company VPN switched on.) Tj
+ET
+BT
+/F2 11 Tf
+50 650 Td
+(Section 3 - IT Security and Passwords) Tj
+ET
+BT
+/F1 11 Tf
+50 634 Td
+(Passwords must be at least 14 characters long and must not reuse any of your last 5) Tj
+ET
+BT
+/F1 11 Tf
+50 618 Td
+(passwords. Multi-factor authentication \(MFA\) is mandatory for email, the HR portal and) Tj
+ET
+BT
+/F1 11 Tf
+50 602 Td
+(all customer systems. Passwords are never shared, not even with the IT helpdesk. Your) Tj
+ET
+BT
+/F1 11 Tf
+50 586 Td
+(laptop must lock automatically after 5 minutes without activity.) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 1224 >>
+stream
+BT
+/F2 16 Tf
+50 790 Td
+(Section 3 - IT Security \(continued\)) Tj
+ET
+BT
+/F1 11 Tf
+50 756 Td
+(Report a lost or stolen device to the IT helpdesk within 1 hour on extension 4357 or at) Tj
+ET
+BT
+/F1 11 Tf
+50 740 Td
+(it-help@acme.example. Suspicious emails should be reported with the Report Phishing) Tj
+ET
+BT
+/F1 11 Tf
+50 724 Td
+(button in Outlook and must not be forwarded to colleagues. Customer data may only be) Tj
+ET
+BT
+/F1 11 Tf
+50 708 Td
+(stored in approved company systems; copying it to personal devices, USB sticks or) Tj
+ET
+BT
+/F1 11 Tf
+50 692 Td
+(unapproved AI tools is not allowed.) Tj
+ET
+BT
+/F2 11 Tf
+50 666 Td
+(Section 4 - Expense Claims) Tj
+ET
+BT
+/F1 11 Tf
+50 650 Td
+(Business expenses must be submitted in the finance portal within 30 days of the) Tj
+ET
+BT
+/F1 11 Tf
+50 634 Td
+(purchase, with a photo of the receipt attached. Claims above 500 EUR need approval from) Tj
+ET
+BT
+/F1 11 Tf
+50 618 Td
+(a director before the purchase. Travel must be booked through the company travel tool;) Tj
+ET
+BT
+/F1 11 Tf
+50 602 Td
+(economy class is used for flights under 6 hours. The daily meal allowance on business) Tj
+ET
+BT
+/F1 11 Tf
+50 586 Td
+(trips is 45 EUR. Approved claims are paid with the next monthly salary.) Tj
+ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000408 00000 n 
+0000001723 00000 n 
+0000001859 00000 n 
+0000003157 00000 n 
+0000003294 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+4571
+%%EOF
