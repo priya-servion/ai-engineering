@@ -1,0 +1,10 @@
+langgraph
+langchain-core
+langchain-groq
+grandalf
+pydantic
+python-dotenv
+pypdf
+rank-bm25
+# optional, only for LLM_PROVIDER=ollama
+langchain-ollama
