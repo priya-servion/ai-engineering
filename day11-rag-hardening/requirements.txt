@@ -1,0 +1,14 @@
+python-dotenv
+langchain-community
+langchain-text-splitters
+langchain-experimental
+langchain-huggingface
+langchain-chroma
+langchain-groq
+langchain-core
+sentence-transformers
+pypdf
+rank-bm25
+fastapi[standard]
+# optional, only for LLM_PROVIDER=ollama
+langchain-ollama
