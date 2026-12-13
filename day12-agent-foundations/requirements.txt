@@ -1,0 +1,7 @@
+python-dotenv
+pypdf
+rank-bm25
+langchain>=1.0
+langchain-groq
+# optional, only for LLM_PROVIDER=ollama
+langchain-ollama
