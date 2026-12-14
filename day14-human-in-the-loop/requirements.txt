@@ -1,0 +1,9 @@
+langgraph
+langgraph-checkpoint-sqlite
+langchain-core
+langchain-groq
+pydantic
+python-dotenv
+rank-bm25
+# optional, only for LLM_PROVIDER=ollama
+langchain-ollama
