@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "simple-demo-server": {
+      "command": "C:\\path\\to\\day15-mcp-fundamentals\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\day15-mcp-fundamentals\\server.py"]
+    },
+    "ai-engineering-notes": {
+      "command": "C:\\path\\to\\day15-mcp-fundamentals\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\day15-mcp-fundamentals\\notes_server.py"]
+    }
+  }
+}
