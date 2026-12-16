@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "project-helper": {
+      "command": "C:\\path\\to\\day16-mcp-server\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\day16-mcp-server\\server.py"]
+    }
+  }
+}

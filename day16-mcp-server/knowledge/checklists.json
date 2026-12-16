@@ -1,0 +1,73 @@
+{
+  "project_types": {
+    "rag": {
+      "title": "RAG assistant",
+      "items": [
+        ["scope", "Collect 20-30 real user questions and the documents that answer them"],
+        ["scope", "Agree which questions must be answered and which must be refused"],
+        ["data", "Check document formats and whether any need OCR"],
+        ["data", "Keep file name and page number as metadata on every chunk"],
+        ["build", "Start with recursive chunking (500 / 100) and one embedding model"],
+        ["build", "Show sources next to every answer"],
+        ["build", "Set a relevance threshold for the no-answer case"],
+        ["quality", "Build a golden dataset and measure hit rate, MRR and faithfulness"]
+      ]
+    },
+    "agent": {
+      "title": "Tool-using agent",
+      "items": [
+        ["scope", "Write down the task the agent does and the steps a person takes today"],
+        ["scope", "Decide if a fixed workflow is enough before using a free agent loop"],
+        ["build", "One tool per job, with clear names and parameter descriptions"],
+        ["build", "Start with read-only tools only"],
+        ["build", "Cap model calls per request and retries per tool"],
+        ["quality", "Log every tool call with arguments and duration"],
+        ["quality", "Test with 5-10 sample requests, including bad ones"]
+      ]
+    },
+    "mcp_server": {
+      "title": "MCP server",
+      "items": [
+        ["scope", "List the systems and data the server will expose"],
+        ["build", "Give each tool a narrow job and a docstring with example values"],
+        ["build", "Add type hints and constraints so the schema is generated correctly"],
+        ["build", "Validate inputs and return helpful error messages instead of crashing"],
+        ["build", "Mark read-only tools with readOnlyHint"],
+        ["build", "Log to stderr, never print to stdout in a stdio server"],
+        ["quality", "Test every tool in the MCP Inspector before connecting a host"],
+        ["quality", "Write test cases for valid, missing and invalid inputs"]
+      ]
+    },
+    "api": {
+      "title": "AI-backed API service",
+      "items": [
+        ["scope", "Define request and response models and error codes"],
+        ["build", "Validate request bodies with Pydantic"],
+        ["build", "Add a health endpoint"],
+        ["build", "Keep API keys in environment variables"],
+        ["quality", "Add tests for success and failure responses"],
+        ["deploy", "Package as a container with pinned versions"]
+      ]
+    }
+  },
+  "requirement_rules": [
+    {"keywords": ["pii", "personal", "salary", "salaries", "gdpr", "health"],
+     "category": "security", "item": "Mask PII before sending text to an external LLM, or use a self-hosted model"},
+    {"keywords": ["pii", "personal", "salary", "salaries", "gdpr", "health", "audit"],
+     "category": "security", "item": "Keep an audit log of questions and the documents used"},
+    {"keywords": ["on-prem", "onprem", "on-premise", "offline", "air-gapped", "airgapped"],
+     "category": "deploy", "item": "Use a locally hosted model and embeddings and check the hardware budget"},
+    {"keywords": ["approval", "approve", "write", "update", "send", "email"],
+     "category": "build", "item": "Put any action that changes data or sends messages behind human approval"},
+    {"keywords": ["multilingual", "hindi", "german", "french", "spanish", "languages"],
+     "category": "build", "item": "Pick a multilingual embedding model and test queries in each language"},
+    {"keywords": ["latency", "fast", "realtime", "real-time", "seconds"],
+     "category": "quality", "item": "Set a latency target (p95) and measure it on the pilot"},
+    {"keywords": ["cost", "budget", "cheap", "tokens"],
+     "category": "quality", "item": "Track tokens and cost per request from day one"},
+    {"keywords": ["pilot", "rollout", "production", "deploy"],
+     "category": "deploy", "item": "Roll out to a pilot group first and keep a rollback plan"},
+    {"keywords": ["pdf", "pdfs", "scanned", "documents"],
+     "category": "data", "item": "Check a sample of the documents for scanned pages and tables"}
+  ]
+}
