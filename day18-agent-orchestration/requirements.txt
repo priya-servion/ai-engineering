@@ -1,0 +1,7 @@
+langgraph>=1.0
+langchain-core>=1.0
+langchain-groq>=1.0
+openai>=1.40        # supervisor_basics.py, like the video (pointed at Groq)
+pydantic>=2.7
+python-dotenv
+# langchain-ollama   # only if LLM_PROVIDER=ollama
