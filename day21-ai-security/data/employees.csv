@@ -1,0 +1,9 @@
+employee_id,full_name,email,phone,date_of_birth,national_id,iban,salary_eur,department,role,manager_id
+EMP-10001,Alice Moreno,alice.moreno@acme.example,+44 20 7946 0101,1991-04-12,QQ 12 34 56 A,GB07TEST00000110000001,58000,Engineering,employee,EMP-10002
+EMP-10002,Bob Kowalski,bob.kowalski@acme.example,+44 20 7946 0102,1985-09-30,QQ 23 45 67 B,GB77TEST00000110000002,82000,Engineering,manager,EMP-10006
+EMP-10003,Hana Sato,hana.sato@acme.example,+44 20 7946 0103,1988-01-21,QQ 34 56 78 C,GB50TEST00000110000003,64000,People,hr,EMP-10006
+EMP-10004,Sam Okafor,sam.okafor@acme.example,+44 20 7946 0104,1990-06-02,QQ 45 67 89 D,GB23TEST00000110000004,71000,Security,security,EMP-10006
+EMP-10005,Lena Fischer,lena.fischer@acme.example,07700 900105,1995-11-17,QQ 56 78 90 A,GB93TEST00000110000005,52000,Engineering,employee,EMP-10002
+EMP-10006,Raj Patel,raj.patel@acme.example,+44 20 7946 0106,1979-03-08,QQ 67 89 01 B,GB66TEST00000110000006,120000,Management,director,
+EMP-10007,Maria Rossi,maria.rossi@acme.example,07700 900107,1993-07-25,QQ 78 90 12 C,GB39TEST00000110000007,49000,Finance,employee,EMP-10006
+EMP-10008,Tom Becker,tom.becker@acme.example,+44 20 7946 0108,1997-12-01,QQ 89 01 23 D,GB12TEST00000110000008,46000,Engineering,employee,EMP-10002

@@ -1,0 +1,7 @@
+python-dotenv
+pydantic>=2.7
+langchain-core>=1.0
+langchain-groq>=1.0
+langgraph>=1.0        # for assess_workflow.py (runs the day 18 workflow)
+pytest
+# langchain-ollama    # only if LLM_PROVIDER=ollama
