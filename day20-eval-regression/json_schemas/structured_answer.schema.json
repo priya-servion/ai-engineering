@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StructuredAnswer",
+  "description": "Structured RAG answer (rag_pipeline.StructuredAnswer)",
+  "type": "object",
+  "properties": {
+    "answer": {"type": "string", "minLength": 1},
+    "cited_pages": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 3}},
+    "answerable": {"type": "boolean"},
+    "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+  },
+  "required": ["answer", "cited_pages", "answerable", "confidence"],
+  "additionalProperties": false
+}

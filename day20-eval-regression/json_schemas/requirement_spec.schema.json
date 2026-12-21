@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RequirementSpec",
+  "description": "Output of the Requirement Analyst in the day 18 workflow",
+  "type": "object",
+  "properties": {
+    "summary": {"type": "string", "minLength": 1},
+    "objectives": {"type": "array", "items": {"type": "string"}},
+    "functional_requirements": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "constraints": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "search_queries": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "maxItems": 8},
+    "clarity": {"type": "string", "enum": ["clear", "unclear"]},
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["summary", "objectives", "functional_requirements", "constraints", "search_queries", "clarity",
+               "open_questions"],
+  "additionalProperties": false
+}
