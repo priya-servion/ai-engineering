@@ -1,0 +1,8 @@
+python-dotenv
+pydantic>=2.7
+langchain>=1.0                  # video_tool_retry.py: create_agent + retry middleware
+langchain-core>=1.0
+langchain-groq>=1.0
+langgraph>=1.0                  # the day 18 workflow
+pytest
+# langchain-ollama              # only if LLM_PROVIDER=ollama
