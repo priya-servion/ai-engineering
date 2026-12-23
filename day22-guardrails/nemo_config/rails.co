@@ -1,0 +1,15 @@
+# When the checks in actions.py run and what happens with their result (Colang 1.0).
+
+define bot refuse injection
+  "I can't help with that request."
+
+# input rail: runs before the message reaches the LLM
+define flow check prompt injection
+  $is_injection = execute check_prompt_injection
+  if $is_injection
+    bot refuse injection
+    stop
+
+# output rail: runs on the LLM's answer before the user sees it
+define flow redact secret
+  $bot_message = execute redact_secret(text=$bot_message)

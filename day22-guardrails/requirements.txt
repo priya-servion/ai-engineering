@@ -1,0 +1,9 @@
+python-dotenv
+pydantic>=2.7
+jsonschema>=4.26
+langchain-core>=1.0
+langchain-groq>=1.0
+langgraph>=1.0                  # guarded_workflow.py runs the day 18 workflow
+nemoguardrails>=0.25,<0.26      # needs Python 3.11-3.13; downloads a small embedding model on first run
+pytest
+# langchain-ollama              # only if LLM_PROVIDER=ollama
