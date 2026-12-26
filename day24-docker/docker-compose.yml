@@ -1,0 +1,17 @@
+# Development: docker compose up --build   ->  http://localhost:8080/docs
+services:
+  solution-api:
+    container_name: solution-api-dev
+    image: solution-api:dev
+    build:
+      context: ..                              # repo root: the app also uses day18 and day23
+      dockerfile: day24-docker/docker/Dockerfile
+    ports:
+      - "8080:8080"                            # host:container
+    env_file:
+      - path: config/dev.env                   # non-secret settings
+      - path: .env                             # GROQ_API_KEY, not committed
+        required: false
+    volumes:
+      - ./app:/app/day24-docker/app            # edit code on the host, uvicorn reloads in the container
+    restart: "no"

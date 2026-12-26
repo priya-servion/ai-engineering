@@ -1,0 +1,36 @@
+# Production image: gunicorn with uvicorn workers, no reload, no mounted code, non-root user.
+# Build from the repo root:
+#   docker build -f day24-docker/docker/Dockerfile.prod -t solution-api:prod .
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    APP_ENV=production \
+    APP_PORT=8000
+
+WORKDIR /app/day24-docker
+
+COPY day24-docker/requirements.txt .
+# --no-cache-dir: pip's download cache would only make the image bigger
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY day18-agent-orchestration/orchestrator.py day18-agent-orchestration/knowledge_search.py \
+     day18-agent-orchestration/fallbacks.py day18-agent-orchestration/schemas.py /app/day18-agent-orchestration/
+COPY day18-agent-orchestration/knowledge/ /app/day18-agent-orchestration/knowledge/
+COPY day23-reliability/reliable_workflow.py /app/day23-reliability/
+COPY day23-reliability/reliability/ /app/day23-reliability/reliability/
+COPY day24-docker/app/ ./app/
+COPY day24-docker/gunicorn.conf.py .
+
+COPY day24-docker/docker/entrypoint.prod.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh \
+    && useradd --create-home --uid 10001 appuser
+
+# the app only reads its files, so it doesn't need root
+USER appuser
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${APP_PORT}/health', timeout=3)"
+
+CMD ["/entrypoint.sh"]

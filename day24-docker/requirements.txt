@@ -1,0 +1,10 @@
+# what goes into the image (tests: requirements-dev.txt)
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+gunicorn>=23,<28              # production server (Dockerfile.prod)
+uvicorn-worker>=0.3,<1        # runs FastAPI inside gunicorn workers
+pydantic>=2.7,<3
+python-dotenv>=1,<2
+langgraph>=1.0,<2             # day 18 workflow
+langchain-core>=1.0,<2
+langchain-groq>=1.0,<2

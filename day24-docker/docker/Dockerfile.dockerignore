@@ -1,0 +1,14 @@
+# Used for docker/Dockerfile (Docker picks up <Dockerfile name>.dockerignore next to it).
+# The build context is the whole repo, so send only what the image needs.
+*
+!day18-agent-orchestration/*.py
+!day18-agent-orchestration/knowledge/
+!day23-reliability/reliable_workflow.py
+!day23-reliability/reliability/
+!day24-docker/requirements.txt
+!day24-docker/gunicorn.conf.py
+!day24-docker/app/
+!day24-docker/docker/entrypoint*.sh
+**/__pycache__
+**/.env
+**/.env.*
