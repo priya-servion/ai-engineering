@@ -1,0 +1,15 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart                 # file upload endpoint
+pydantic>=2.7,<3
+python-dotenv
+langgraph>=1.0,<2
+langchain-core>=1.0,<2
+langchain-groq>=1.0,<2
+langchain-chroma                 # vector index (RETRIEVER=vector)
+langchain-huggingface
+sentence-transformers            # all-MiniLM-L6-v2, same as days 9 and 20
+pypdf
+mcp[cli]>=2.3,<3                 # client for the day 16 MCP server (same version range as day 16)
+pytest
+httpx                            # TestClient and run_demo.py --base-url

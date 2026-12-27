@@ -25,3 +25,9 @@ obj/
 # Day 8: vector stores and the plot written by the scripts
 chroma_db/
 *.faiss
+
+# Day 23: request logs written by the reliability layer
+day23-reliability/logs/
+
+# Day 27: SQLite database (sessions, chat history) and the Chroma index
+day27-capstone/data/
