@@ -1,0 +1,160 @@
+# CI for the AI application: the multi-agent workflow API (day 24) and the code it is built on.
+# Runs on every pull request to main (opened, new commits, reopened) and on every push to main.
+# Notes: day25-ci/README.md
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a new commit on the same PR cancels the run that is still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"            # same as the Docker image (python:3.12-slim)
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install ruff
+        run: pip install "ruff>=0.17,<0.18"
+      - name: Ruff check (folders and rules in ruff.toml)
+        run: ruff check --output-format=github .
+
+  test:
+    name: Tests - ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false              # one failing folder should not hide the results of the others
+      matrix:
+        include:
+          - name: RAG pipeline (day 20)
+            dir: day20-eval-regression
+            requirements: requirements.txt
+            # CPU-only torch first, otherwise sentence-transformers pulls the CUDA build (several GB)
+            preinstall: pip install torch --index-url https://download.pytorch.org/whl/cpu
+          - name: security (day 21)
+            dir: day21-ai-security
+            requirements: requirements.txt
+          - name: agent workflow + reliability (day 23)
+            dir: day23-reliability
+            requirements: requirements.txt
+          - name: API (day 24)
+            dir: day24-docker
+            requirements: requirements-dev.txt
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.dir }}/requirements*.txt
+      - name: Cache the embedding model
+        if: matrix.dir == 'day20-eval-regression'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          ${{ matrix.preinstall }}
+          pip install -r ${{ matrix.requirements }} pytest-cov
+      - name: Run pytest (no LLM calls, no API key in CI)
+        run: pytest -m "not llm" --junitxml=test-results.xml --cov=. --cov-report=term
+      - name: Audit installed packages (report only)
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          pip install pip-audit
+          echo "### pip-audit: ${{ matrix.dir }} (report only)" >> "$GITHUB_STEP_SUMMARY"
+          pip-audit --desc on --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.dir }}
+          path: ${{ matrix.dir }}/test-results.xml
+
+  dependency-audit:
+    name: Dependency audit (API image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install pip-audit
+        run: pip install "pip-audit>=2.10,<3"
+      # blocking: these are exactly the packages that go into the Docker image
+      - name: pip-audit day24-docker/requirements.txt
+        shell: bash
+        run: |
+          echo "### pip-audit: packages in the API image" >> "$GITHUB_STEP_SUMMARY"
+          pip-audit -r day24-docker/requirements.txt --desc on --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    name: Docker image (day 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the production image
+        run: docker build -f day24-docker/docker/Dockerfile.prod -t solution-api:ci .
+      - name: Image size
+        run: docker image ls solution-api:ci --format "Image size - {{.Size}}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Without an API key the container must refuse to start
+        shell: bash
+        run: |
+          set +e
+          out=$(timeout 60 docker run --rm solution-api:ci 2>&1)
+          code=$?
+          set -e
+          echo "$out"
+          # exit code 1 with CONFIG ERROR; 0 = started anyway, 124 = still running after 60s (restart loop)
+          if [ "$code" -ne 1 ] || ! grep -q "CONFIG ERROR" <<< "$out"; then
+            echo "::error::expected exit code 1 and CONFIG ERROR, got exit code $code"
+            exit 1
+          fi
+          echo "refused to start, as expected"
+      - name: Start with a dummy key (no LLM calls are made)
+        run: |
+          docker run -d --name api -p 8081:8000 --env-file day24-docker/config/prod.env \
+            -e GROQ_API_KEY=gsk_ci_dummy_key_not_real solution-api:ci
+          for i in $(seq 1 30); do curl -fs http://localhost:8081/health && exit 0; sleep 1; done
+          echo "::error::/health did not answer within 30s"; docker logs api; exit 1
+      - name: Smoke test the endpoints (without the workflow run)
+        run: python3 day24-docker/smoke_test.py http://localhost:8081 --name ci --skip-llm
+      - name: Container logs
+        if: always()
+        run: docker logs api > container_logs.txt 2>&1 || true
+      - name: Upload smoke test results and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-smoke-test
+          path: |
+            day24-docker/results/api_test_ci.md
+            container_logs.txt
