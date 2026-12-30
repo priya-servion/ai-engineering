@@ -3,7 +3,7 @@ OpenAPI page (/docs) and API.md describe exactly what the UI sends and gets back
 RequirementSpec and SolutionDraft are also the structured-output schemas for the LLM."""
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Area = Literal["routing", "ivr", "callback", "digital", "virtual_agent", "crm_integration", "wem", "quality",
                "reporting", "security_compliance", "other"]
@@ -68,11 +68,14 @@ class StepTrace(BaseModel):
 
 
 # ---------- requests ----------
+# leading/trailing spaces are removed before the length checks, so "     " is not a question (DEF-09)
 class SessionCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     title: str = Field(default="", max_length=120)
 
 
 class RequirementsIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     requirements: str = Field(min_length=30, max_length=8000,
                               description="The customer's requirements in plain text (workshop notes, BRD extract)")
 
@@ -83,6 +86,7 @@ class ProposalIn(RequirementsIn):
 
 
 class ChatIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     session_id: str | None = None
     question: str = Field(min_length=3, max_length=1000)
 
@@ -139,6 +143,7 @@ class DocumentOut(BaseModel):
     origin: Literal["builtin", "upload"]
     chunks: int
     uploaded_at: str
+    notes: list[str] = []                       # upload only: duplicate, personal data masked
 
 
 class ErrorOut(BaseModel):

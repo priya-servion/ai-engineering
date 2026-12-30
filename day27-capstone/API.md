@@ -80,9 +80,14 @@ Response (`ProposalOut`, shortened):
 ```
 
 - `status`
-  - `completed`: every step worked.
-  - `partial`: a fallback was used or validation found problems; `warnings` says which.
-  - `needs_clarification`: the text was too vague; `recommendations` is empty and `open_questions` says what to ask.
+  - `completed`: every step worked and every requirement has a supporting document.
+  - `partial`: a fallback was used, validation found problems, or a requirement has no supporting document;
+    `warnings` says which.
+  - `needs_clarification`: the text was too vague, or nothing in it matched the CXone knowledge base (not a
+    contact centre request); `recommendations` is empty and `open_questions` says what to ask.
+- Personal data in `requirements` (names after a title, emails, phone numbers, card numbers ...) is replaced
+  by placeholders such as `<EMAIL_1>` before the LLM sees it or anything is stored; `warnings` says what was
+  masked.
 - `references`: `cxone_kb` = the CXone knowledge base (RAG), `delivery_guides` = the day 16 MCP `search_documents` tool.
   Recommendations only cite ids from this list; the validate step removes any other id.
 - `checklist`: from the MCP `get_checklist` tool, only when the project has a virtual agent (`agent`) or a CRM
@@ -99,7 +104,8 @@ Same `requirements` field as above. Returns only the `spec` part (`RequirementSp
 {"session_id": "ses_8d02b4c71a", "question": "What happens if the customer doesn't answer it?"}
 ```
 
-`question`: 3-1000 characters. Without `session_id` a new session is started.
+`question`: 3-1000 characters after removing leading and trailing spaces. Without `session_id` a new session is
+started. Personal data in the question is masked as for proposals.
 
 ```json
 {
@@ -115,7 +121,9 @@ Same `requirements` field as above. Returns only the `spec` part (`RequirementSp
 
 `standalone_question` is the follow-up rewritten with the chat history; that is what the retriever searched
 for. When nothing relevant is found, `answered_from_documents` is `false` and the answer says the knowledge
-base doesn't cover it (no guessing).
+base doesn't cover it (no guessing). Before an LLM answer is returned, citations of sources that were not
+retrieved are removed and the day 21 output guard runs (system prompt leak -> answer blocked; secrets,
+personal data, external links removed; HTML escaped); `warnings` lists what was changed.
 
 ## Sessions
 
@@ -131,7 +139,10 @@ survives a restart.
 curl -F "file=@outbound_campaigns.md" http://localhost:8000/v1/documents
 ```
 
--> `201 {"document_id": "doc_...", "filename": "outbound_campaigns.md", "origin": "upload", "chunks": 1, "uploaded_at": "..."}`
+-> `201 {"document_id": "doc_...", "filename": "outbound_campaigns.md", "origin": "upload", "chunks": 1, "uploaded_at": "...", "notes": []}`
+
+`notes` says when the same content was already indexed, or which kinds of personal data were masked before
+indexing.
 
 - Uploading the same content again returns the existing document instead of indexing it twice.
 - `DELETE /v1/documents/{id}` -> `{"deleted": "doc_...", "filename": "..."}`.
@@ -148,7 +159,7 @@ Every error has the same body:
 
 | HTTP | `error` | When |
 |---|---|---|
-| 422 | `invalid_input` | Body doesn't match the schema (missing field, too short / long, wrong type) |
+| 422 | `invalid_input` | Body doesn't match the schema (missing field, too short / long after trimming spaces, wrong type, not JSON) |
 | 422 | `rejected_input` | Requirements or question look like a prompt injection (day 21 rules) |
 | 422 | `upload_rejected` | Wrong file type, over 5 MB, not UTF-8, no text (scanned PDF), or the document looks like a prompt injection |
 | 404 | `session_not_found`, `proposal_not_found`, `document_not_found` | Unknown id |
@@ -167,3 +178,5 @@ Problems that don't stop the proposal are not errors. They come back in `warning
 | MCP server missing or not answering | Proposal without checklist and delivery references |
 | Requirement with no matching document | Recommendation with confidence `low`, "needs input from a CXone expert" |
 | Draft cites a reference that doesn't exist | Id removed; the LLM gets one chance to fix the draft |
+| Draft has a recommendation for a requirement id that doesn't exist | Recommendation removed; one chance to fix the draft |
+| No requirement matches the knowledge base | `needs_clarification` with the question whether this is a contact centre project |

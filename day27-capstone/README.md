@@ -23,7 +23,7 @@ Imported from their folders, not copied, so keep them next to this one:
 | Folder | Used for |
 |---|---|
 | `day16-mcp-server` | The MCP server, unchanged: `search_documents` and `get_checklist`, started over stdio |
-| `day21-ai-security` | `security.injection`: screening requirements, questions and uploads; wrapping documents in the prompt |
+| `day21-ai-security` | `security.injection`, `pii`, `output_guard` (via `app/guard.py`): screening and masking input, wrapping documents in the prompt, checking answers |
 | `day23-reliability` | `call_with_retry`: timeouts, retries with backoff, error kinds for the LLM and MCP calls |
 
 Same models as before: Groq `llama-3.3-70b-versatile` (analysis, drafting, answers) and
@@ -97,6 +97,10 @@ python run_demo.py --base-url http://localhost:8000 # against the running server
 Runs the four scenarios (retail voice + chat, bilingual utility IVR, software support digital, and a vague
 request that should come back as `needs_clarification`) with their follow-up questions, then the upload ->
 ask -> delete -> ask flow. Writes `results/demo_<scenario>.md` and `results/integration_summary.md`.
+
+Day 28 validated this application and fixed the defects it found here (see
+`../day28-validation/DEFECT_LOG.md`): personal data masking, the output guard on answers, the MCP tool
+allowlist, off-topic and partial status handling.
 
 ## Limits
 

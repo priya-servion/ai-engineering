@@ -26,16 +26,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from reliability import tracking
 from reliability.errors import ReliabilityError
-from security import injection
 
-from app import db
+from app import db, proposals
 from app.config import ConfigError
-from app.knowledge import UploadRejected
+from app.guard import InputRejected, check_input
+from app.knowledge import MAX_UPLOAD_BYTES, UploadRejected
 from app.mcp_tools import ToolsUnavailable
 from app.services import get_services
 from app.schemas import (ChatIn, ChatOut, DocumentOut, ErrorOut, ProposalIn, ProposalOut, RequirementSpec,
                          RequirementsIn, SessionCreate, SessionDetail, SessionOut)
-from app.workflow import ANALYZE_PROMPT, rule_based_spec, to_jsonable
+from app.workflow import ANALYZE_PROMPT, rule_based_spec
 
 VERSION = "1.0.0"
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -98,12 +98,11 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 
 def screen_input(text, what):
-    """Day 21 injection rules on user text: reject clear attacks, keep the rest."""
-    verdict = injection.screen(text)
-    if verdict["verdict"] == "quarantine":
-        raise ApiError(422, "rejected_input", f"The {what} looks like a prompt injection attempt "
-                                              f"({', '.join(verdict['rules'])}). Remove that part and try again.")
-    return injection.sanitize(text)
+    """Day 21 checks on user text (app/guard.py): reject clear attacks, mask personal data."""
+    try:
+        return check_input(text, what)
+    except InputRejected as e:
+        raise ApiError(422, "rejected_input", str(e)) from None
 
 
 def session_or_new(session_id, title=""):
@@ -155,7 +154,7 @@ def get_session(session_id: str):
 @app.post("/v1/requirements/analyze", response_model=RequirementSpec, responses=ERRORS)
 def analyze(body: RequirementsIn):
     s = services()
-    text = screen_input(body.requirements, "requirements text")
+    text, _ = screen_input(body.requirements, "requirements text")
     if s["llm"].offline:
         return rule_based_spec(text)
     try:
@@ -171,30 +170,9 @@ def analyze(body: RequirementsIn):
 def create_proposal(body: ProposalIn, request: Request):
     s = services()
     rid = request.state.request_id
-    text = screen_input(body.requirements, "requirements text")
+    text, notes = screen_input(body.requirements, "requirements text")
     session_id = session_or_new(body.session_id, body.customer or "proposal")
-    with tracking.request(rid):
-        state = s["workflow"].run(text)
-    spec = state["spec"]
-    draft = state.get("draft")
-    proposal = {
-        "proposal_id": db.new_id("prp"), "session_id": session_id, "request_id": rid, "status": state["status"],
-        "spec": to_jsonable(spec),
-        "overview": draft.overview if draft else "The requirements are too vague to design anything yet.",
-        "recommendations": [to_jsonable(r) for r in draft.recommendations] if draft else [],
-        "references": state.get("references", []), "checklist": state.get("checklist"),
-        "risks": draft.risks if draft else [], "next_steps": draft.next_steps if draft else [],
-        "open_questions": spec.open_questions, "warnings": state.get("warnings", []),
-        "trace": state.get("trace", []), "created_at": db.now(),
-    }
-    db.save_proposal(proposal)
-    db.add_message(session_id, "user", f"[requirements] {text[:2000]}")
-    db.add_message(session_id, "assistant", f"[proposal {proposal['proposal_id']}, {proposal['status']}] "
-                                            f"{proposal['overview']}")
-    log.info("request_id=%s proposal=%s status=%s requirements=%d references=%d warnings=%d", rid,
-             proposal["proposal_id"], proposal["status"], len(spec.requirements), len(proposal["references"]),
-             len(proposal["warnings"]))
-    return proposal
+    return proposals.create(s, text, session_id, rid, notes)
 
 
 @app.get("/v1/proposals/{proposal_id}", response_model=ProposalOut, responses=ERRORS)
@@ -211,10 +189,11 @@ def get_proposal(proposal_id: str):
 def chat(body: ChatIn, request: Request):
     s = services()
     rid = request.state.request_id
-    question = screen_input(body.question, "question")
+    question, notes = screen_input(body.question, "question")
     session_id = session_or_new(body.session_id, "chat")
     with tracking.request(rid):
         out = s["chat"].ask(session_id, question)
+    out["warnings"] = notes + out["warnings"]
     return {"session_id": session_id, "request_id": rid, **out}
 
 
@@ -222,14 +201,14 @@ def chat(body: ChatIn, request: Request):
 @app.post("/v1/documents", response_model=DocumentOut, status_code=201, responses=ERRORS)
 async def upload_document(file: UploadFile):
     s = services()
-    data = await file.read()
+    data = await file.read(MAX_UPLOAD_BYTES + 1)     # DEF-10: never more than the limit in memory
     try:
         doc, notes = s["kb"].add_document(file.filename or "upload.txt", data)
     except UploadRejected as e:
         raise ApiError(422, "upload_rejected", str(e)) from None
     if notes:
         log.info("upload %s: %s", file.filename, "; ".join(notes))
-    return doc
+    return {**doc, "notes": notes}
 
 
 @app.get("/v1/documents", response_model=list[DocumentOut])

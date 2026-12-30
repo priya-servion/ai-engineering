@@ -10,6 +10,7 @@ from reliability.errors import ReliabilityError
 from security import injection
 
 from app import db
+from app.guard import check_answer
 
 NOT_COVERED = ("The CXone knowledge base doesn't cover this, so I won't guess. Rephrase the question, "
                "or upload a document that answers it.")
@@ -44,6 +45,20 @@ def extractive_answer(refs):
         sentences = re.split(r"(?<=[.!?])\s+", r["text"])
         parts.append(" ".join(sentences[:2]) + f" [{r['id']}]")
     return " ".join(parts)
+
+
+def _fix_citations(answer, refs, warnings):
+    """DEF-05: drop citations of reference ids that were never given; add sources if none are cited."""
+    known = {r["id"] for r in refs}
+    cited = set(re.findall(r"\[(R\d+)\]", answer))
+    invented = sorted(cited - known)
+    for rid in invented:
+        answer = answer.replace(f"[{rid}]", "")
+    if invented:
+        warnings = warnings + [f"answer cited unknown sources {', '.join(invented)}; removed"]
+    if not cited & known:
+        answer += "\n\nSources: " + ", ".join(r["id"] for r in refs)
+    return answer, warnings
 
 
 class Chat:
@@ -91,9 +106,9 @@ class Chat:
             except ReliabilityError as e:
                 answer = extractive_answer(refs)
                 warnings.append(f"LLM answer failed ({e.kind}), answer quoted from the documents instead")
-            cited = set(re.findall(r"\[(R\d+)\]", answer))
-            if not cited & {r["id"] for r in refs}:
-                answer += "\n\nSources: " + ", ".join(r["id"] for r in refs)
+            answer, warnings = _fix_citations(answer, refs, warnings)
+            answer, issues = check_answer(answer, ANSWER_PROMPT)       # DEF-04: day 21 output guard
+            warnings += [f"answer check: {i}" for i in issues]
 
         db.add_message(session_id, "user", question)
         db.add_message(session_id, "assistant", answer, {"standalone": standalone, "sources": [r["source"] for r in refs]})

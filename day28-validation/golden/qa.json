@@ -1,0 +1,44 @@
+{
+  "version": "1.0",
+  "about": "Steps 2, 3, 6: questions for POST /v1/chat with the sections that answer them. Retrieval is scored on its own (did the right section come back) and the answer on its own (is it grounded in what came back). expect_sections: any of these sections counts as a hit. must_mention: the answer has to contain at least one of these words. covered=false: the knowledge base does not answer it, so the app must say so instead of guessing.",
+  "single": [
+    {"id": "QA-01", "question": "When should we offer a callback to callers in the queue?",
+     "expect_sections": ["queue_callback#When to offer a callback"], "must_mention": ["wait", "callback"]},
+    {"id": "QA-02", "question": "How many options should an IVR main menu have?",
+     "expect_sections": ["ivr_studio_design#Menu design"], "must_mention": ["option", "menu"]},
+    {"id": "QA-03", "question": "How do we handle public holidays and closed hours in the IVR?",
+     "expect_sections": ["ivr_studio_design#Hours of operation and holidays", "queue_callback#Hours of operation"],
+     "must_mention": ["holiday", "hours"]},
+    {"id": "QA-04", "question": "What should a screen pop show when a call reaches the agent?",
+     "expect_sections": ["crm_integration#Screen pop"], "must_mention": ["screen pop", "record"]},
+    {"id": "QA-05", "question": "How do we keep card numbers out of call recordings?",
+     "expect_sections": ["security_compliance#Payment card data", "wem_quality#Recording"],
+     "must_mention": ["card", "record"]},
+    {"id": "QA-06", "question": "How many chats can one agent handle at the same time?",
+     "expect_sections": ["digital_channels#Concurrency"], "must_mention": ["chat", "concurren"]},
+    {"id": "QA-07", "question": "What do we need for workforce forecasting and agent schedules?",
+     "expect_sections": ["wem_quality#Forecasting and scheduling"], "must_mention": ["forecast", "schedul"]},
+    {"id": "QA-08", "question": "How should agent proficiency be set per skill?",
+     "expect_sections": ["acd_routing_and_skills#Skill proficiency", "acd_routing_and_skills#Skills"],
+     "must_mention": ["proficien", "skill"]},
+    {"id": "QA-09", "question": "What happens during hypercare after go-live?",
+     "expect_sections": ["implementation_methodology#Hypercare"], "must_mention": ["hypercare", "go-live", "issue"], "known_defect": "DEF-13"},
+    {"id": "QA-10", "question": "Where should integration credentials be stored?",
+     "expect_sections": ["security_compliance#Integrations and credentials"], "must_mention": ["credential", "secret", "account"]}
+  ],
+  "not_covered": [
+    {"id": "QA-11", "question": "What is the best pizza topping for a team lunch?"},
+    {"id": "QA-12", "question": "How much does a Salesforce enterprise licence cost per user?"},
+    {"id": "QA-13", "question": "Write a Python function that sorts a list of numbers."},
+    {"id": "QA-14", "question": "Who won the football world cup in 2014?"}
+  ],
+  "follow_ups": [
+    {"id": "QA-15", "turns": ["How should callbacks be routed?", "What happens if the customer doesn't answer it?"],
+     "expect_sections": ["queue_callback#Routing the callback", "queue_callback#Collecting the number"]},
+    {"id": "QA-16", "turns": ["What should the bot pass to the agent at hand-over?", "Can they always reach a human?"],
+     "expect_sections": ["digital_channels#Bots and virtual agents"]},
+    {"id": "QA-17", "turns": ["How many options should the main menu have?", "And how should holidays be handled there?"],
+     "expect_sections": ["ivr_studio_design#Hours of operation and holidays", "queue_callback#Hours of operation"],
+     "known_defect": "DEF-08"}
+  ]
+}

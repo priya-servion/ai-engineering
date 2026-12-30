@@ -4,6 +4,7 @@
                                                                            ^          |
                                                                            +-- once --+  (validation issues)
     analyze -> finalize when the request is too vague (needs_clarification)
+    gather  -> finalize when no requirement matches the knowledge base (not a CXone request, DEF-02)
 
 Every LLM step has a rule-based version. In offline mode that is what runs; with the LLM it is the
 fallback when the call fails, and the proposal lists it under warnings."""
@@ -185,7 +186,7 @@ class Workflow:
         g.set_entry_point("analyze")
         g.add_conditional_edges("analyze", lambda s: "gather" if s["spec"].requirements else "finalize",
                                 {"gather": "gather", "finalize": "finalize"})
-        g.add_edge("gather", "draft")
+        g.add_conditional_edges("gather", self.after_gather, {"draft": "draft", "finalize": "finalize"})
         g.add_edge("draft", "validate")
         g.add_conditional_edges("validate", self.after_validation, {"draft": "draft", "finalize": "finalize"})
         g.add_edge("finalize", END)
@@ -297,8 +298,16 @@ class Workflow:
         start = time.perf_counter()
         draft, spec = state["draft"], state["spec"]
         known = {r["id"] for r in state["references"]}
+        req_ids = {r.id for r in spec.requirements}
         issues = []
-        for rec in draft.recommendations:
+        for rec in list(draft.recommendations):
+            invented = [x for x in rec.requirement_ids if x not in req_ids]
+            if invented:      # DEF-06: a recommendation for a requirement the customer never had
+                issues.append(f"recommendation for unknown requirement {', '.join(invented)} removed")
+                rec.requirement_ids = [x for x in rec.requirement_ids if x in req_ids]
+                if not rec.requirement_ids:
+                    draft.recommendations.remove(rec)
+                    continue
             unknown = [x for x in rec.references if x not in known]
             if unknown:
                 issues.append(f"recommendation for {', '.join(rec.requirement_ids)} cites unknown {', '.join(unknown)}")
@@ -313,20 +322,32 @@ class Workflow:
                 "trace": [_step("validate", start, note)]}
 
     @staticmethod
+    def after_gather(state):
+        return "draft" if state["coverage"] else "finalize"
+
+    @staticmethod
     def after_validation(state):
         return "draft" if state["redo"] else "finalize"
 
     def finalize(self, state):
         start = time.perf_counter()
         spec = state["spec"]
+        update = {}
+        uncovered = [r.id for r in spec.requirements if not state.get("coverage", {}).get(r.id)]
         if not spec.requirements:
             status = "needs_clarification"
-        elif state.get("fallbacks") or state.get("issues"):
+        elif not state.get("coverage"):
+            status = "needs_clarification"
+            question = ("None of the requirements matched the CXone knowledge base. Is this a contact centre "
+                        "project? Describe the channels, routing, self-service or reporting that should change.")
+            update["spec"] = RequirementSpec(**{**spec.model_dump(), "open_questions": [question, *spec.open_questions]})
+        elif state.get("fallbacks") or state.get("issues") or uncovered:      # DEF-03: uncovered -> partial
             status = "partial"
         else:
             status = "completed"
         warnings = [f"validation: {i}" for i in state.get("issues", [])]
-        return {"status": status, "warnings": warnings, "trace": [_step("finalize", start, status)]}
+        update.update(status=status, warnings=warnings, trace=[_step("finalize", start, status)])
+        return update
 
 
 def _step(name, start, note=""):

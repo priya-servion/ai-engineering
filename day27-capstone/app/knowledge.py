@@ -6,7 +6,7 @@ Two indexes over the same chunks:
 
 If the vector index can't be loaded or a vector search fails, the keyword index answers instead and the
 response says so (Step 8: retrieval failure). Uploaded documents are screened for prompt injection
-(day 21) before they are indexed."""
+(day 21) before they are indexed, and personal data in them is masked."""
 import hashlib
 import io
 import logging
@@ -17,6 +17,7 @@ from pathlib import Path
 from security import injection
 
 from app import db
+from app.guard import mask_document
 
 log = logging.getLogger("knowledge")
 
@@ -188,6 +189,7 @@ class KnowledgeBase:
         return added
 
     def add_document(self, filename, data):
+        """(document, notes). Raises UploadRejected."""
         filename = Path(filename).name
         sha = hashlib.sha256(data).hexdigest()
         existing = db.document_by_hash(sha)
@@ -197,10 +199,12 @@ class KnowledgeBase:
         verdict = injection.screen(text)
         if verdict["verdict"] == "quarantine":
             raise UploadRejected(f"the document looks like a prompt injection attempt ({', '.join(verdict['rules'])})")
-        return self._index(filename, data, "upload", text), []
+        doc, masked = self._index(filename, data, "upload", text)
+        return doc, [f"personal data masked before indexing: {', '.join(masked)}"] if masked else []
 
     def _index(self, filename, data, origin, text=None):
         text = text if text is not None else extract_text(filename, data)
+        text, masked = mask_document(text)
         chunks = split_into_chunks(text, filename)
         doc_id = db.new_id("doc")
         for c in chunks:
@@ -211,7 +215,7 @@ class KnowledgeBase:
                 self.vector.add(doc_id, chunks)
             except Exception as e:  # noqa: BLE001 - keyword search still has the chunks
                 log.warning("vector indexing failed for %s: %s", filename, e)
-        return db.document(doc_id)
+        return db.document(doc_id), masked
 
     def delete_document(self, doc_id):
         ids = db.chunk_ids(doc_id)

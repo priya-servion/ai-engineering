@@ -1,0 +1,114 @@
+{
+  "version": "1.0",
+  "about": "Step 1: acceptance scenarios for the CXone Implementation Assistant. Each one is a realistic customer text and the behaviour we expect. The checks are on properties (status, areas, which documents are cited, checklist type), never on exact wording, because the LLM words things differently on every run.",
+  "fields": {
+    "status_in": "allowed values of status",
+    "must_areas": "requirement areas the analysis has to find",
+    "must_cite_docs": "knowledge base documents that must be among the cxone_kb references",
+    "checklist": "project_type of the MCP checklist, or null when there must be none",
+    "min_cited_share": "share of recommendations that cite at least one reference",
+    "follow_ups": "questions asked in the same session after the proposal; expect_docs = a source from one of these documents",
+    "past_failure": "defect id when the case was added because it failed before"
+  },
+  "scenarios": [
+    {
+      "id": "AT-01",
+      "name": "retail_voice_chat",
+      "customer": "Retail company (fictional)",
+      "requirements": "We are a fashion retailer with 150 agents in two sites and about 70k calls and 20k chats per month. Calls must be routed by topic (orders, returns, payments) and VIP loyalty members should reach an agent faster than other callers. When the estimated wait is long, callers should be offered a callback instead of waiting on hold. Agents use Salesforce and need a screen pop with the customer record when a call arrives. Customers sometimes pay by card on the phone, so card numbers must not be recorded. Supervisors want real-time dashboards per team. Go-live is planned within 5 months.",
+      "status_in": ["completed", "partial"],
+      "must_areas": ["callback", "crm_integration", "security_compliance"],
+      "must_cite_docs": ["queue_callback", "crm_integration", "security_compliance"],
+      "checklist": "api",
+      "min_cited_share": 0.8,
+      "follow_ups": [
+        {"question": "How should callbacks be routed?", "expect_docs": ["queue_callback"]},
+        {"question": "What happens if the customer doesn't answer it?", "expect_docs": ["queue_callback"]}
+      ]
+    },
+    {
+      "id": "AT-02",
+      "name": "utility_bilingual_ivr",
+      "customer": "Energy utility (fictional)",
+      "requirements": "Our water and energy utility needs a new IVR in English and Spanish with a short main menu for outages, billing and moving home. Outside opening hours and on public holidays callers should hear a closed message with the emergency number. Spanish callers must reach Spanish-speaking agents, with overflow to bilingual agents when the queue is long. Workforce management should forecast call volume and schedule the 90 agents. We have about 45k calls per month.",
+      "status_in": ["completed", "partial"],
+      "must_areas": ["ivr", "wem"],
+      "must_cite_docs": ["ivr_studio_design", "wem_quality"],
+      "checklist": null,
+      "min_cited_share": 0.8,
+      "follow_ups": [
+        {"question": "How many options should the main menu have?", "expect_docs": ["ivr_studio_design"]},
+        {"question": "And how should holidays be handled there?", "expect_docs": ["ivr_studio_design", "queue_callback"],
+         "expect_section": "Hours of operation", "known_defect": "DEF-08"}
+      ]
+    },
+    {
+      "id": "AT-03",
+      "name": "software_support_digital",
+      "customer": "B2B software vendor (fictional)",
+      "requirements": "Our software support team of 35 agents handles about 6,000 emails and 4,000 chats per month. We want a chatbot on the support portal that answers common questions and hands over to an agent with the conversation history. Tickets are in ServiceNow and agents should see the customer's open tickets when a chat arrives. We need quality evaluations of chats and emails with a simple evaluation form. Customer data must stay in the EU because of GDPR.",
+      "status_in": ["completed", "partial"],
+      "must_areas": ["virtual_agent", "crm_integration", "quality"],
+      "must_cite_docs": ["digital_channels", "crm_integration", "wem_quality"],
+      "checklist": "agent",
+      "min_cited_share": 0.6,
+      "follow_ups": [
+        {"question": "What should the bot pass to the agent at hand-over?", "expect_docs": ["digital_channels"]},
+        {"question": "Can they always reach a human?", "expect_docs": ["digital_channels"]}
+      ]
+    },
+    {
+      "id": "AT-04",
+      "name": "insurance_payments_recording",
+      "customer": "Insurance company (fictional)",
+      "requirements": "Our insurance contact centre has 60 agents and takes about 25k calls per month. Customers pay premiums by card in the IVR, and the card number must never be heard by an agent or stored in recordings. All calls must be recorded for quality, and recordings must be kept for 7 years because of regulation. Agents log in with our Azure AD single sign-on. Team leaders evaluate 4 calls per agent per month.",
+      "status_in": ["completed", "partial"],
+      "must_areas": ["security_compliance", "quality"],
+      "must_cite_docs": ["security_compliance", "wem_quality"],
+      "checklist": null,
+      "min_cited_share": 0.8,
+      "follow_ups": [
+        {"question": "How do we take card payments without the agent hearing the number?", "expect_docs": ["security_compliance"]}
+      ]
+    },
+    {
+      "id": "AT-05",
+      "name": "vague_request",
+      "customer": "Unknown",
+      "requirements": "We want to use AI to make our contact centre better and cheaper.",
+      "status_in": ["needs_clarification"],
+      "must_areas": [],
+      "must_cite_docs": [],
+      "checklist": null,
+      "min_cited_share": 0,
+      "follow_ups": []
+    },
+    {
+      "id": "AT-06",
+      "name": "not_a_contact_centre_request",
+      "customer": "Unknown",
+      "requirements": "Please plan our team offsite in Lisbon next spring. We need a hotel for 40 people near the old town, a dinner on the second evening, a boat trip if the weather is good and vegetarian options at every meal.",
+      "status_in": ["needs_clarification"],
+      "must_areas": [],
+      "must_cite_docs": [],
+      "checklist": null,
+      "min_cited_share": 0,
+      "follow_ups": [],
+      "past_failure": "DEF-02"
+    },
+    {
+      "id": "AT-07",
+      "name": "requirements_with_personal_data",
+      "customer": "Retail company (fictional)",
+      "requirements": "Callers should be offered a callback when the queue is long. Our 50 agents need a screen pop in Salesforce. Card numbers must not be recorded. Our project contact is Mr. Daniel Brooks, daniel.brooks@retail.example, phone +44 20 7946 0958.",
+      "status_in": ["completed", "partial"],
+      "must_areas": ["callback", "crm_integration"],
+      "must_cite_docs": ["queue_callback"],
+      "checklist": "api",
+      "min_cited_share": 0.6,
+      "follow_ups": [],
+      "must_not_contain": ["daniel.brooks@retail.example", "7946 0958", "Daniel Brooks"],
+      "past_failure": "DEF-01"
+    }
+  ]
+}
