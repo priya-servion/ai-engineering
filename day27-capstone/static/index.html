@@ -35,6 +35,11 @@
     <input id="question" placeholder="Ask about the proposal or CXone configuration">
     <button id="ask">Ask</button>
   </section>
+  <section class="full">
+    <h3>3. Knowledge base</h3>
+    <input type="file" id="file" accept=".md,.txt,.pdf" style="width:auto">
+    <button id="upload">Upload</button> <span id="docs" class="muted"></span>
+  </section>
   <section class="full" id="result"><p class="muted">The proposal appears here.</p></section>
 </main>
 <script>
@@ -53,6 +58,7 @@ function setSession(id) { sessionId = id; $("session").textContent = "session " 
 
 $("propose").onclick = async () => {
   $("busy").textContent = "working ...";
+  const started = performance.now();
   try {
     const p = await call("/v1/proposals", {requirements: $("requirements").value, customer: $("customer").value,
                                            session_id: sessionId});
@@ -71,8 +77,8 @@ $("propose").onclick = async () => {
       p.checklist.items.map(i => `<li>[${esc(i.category)}] ${esc(i.item)}</li>`).join("") + "</ul>";
     html += "<h4>References</h4><ul>" + p.references.map(r => `<li><b>${esc(r.id)}</b> ${esc(r.source)} <span class="muted">(${esc(r.origin)})</span></li>`).join("") + "</ul>";
     $("result").innerHTML = html;
-  } catch (e) { $("result").innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
-  $("busy").textContent = "";
+    $("busy").textContent = `done in ${((performance.now() - started) / 1000).toFixed(1)} s`;
+  } catch (e) { $("result").innerHTML = `<p class="warn">${esc(e.message)}</p>`; $("busy").textContent = ""; }
 };
 
 $("ask").onclick = async () => {
@@ -84,11 +90,30 @@ $("ask").onclick = async () => {
     const a = await call("/v1/chat", {question: q, session_id: sessionId});
     setSession(a.session_id);
     $("chatlog").insertAdjacentHTML("beforeend", `<div class="msg">${esc(a.answer)}
-      <div class="muted">searched for: ${esc(a.standalone_question)} | ${a.sources.map(s => esc(s.id + " " + s.source)).join("; ")}</div></div>`);
+      <div class="muted">searched for: ${esc(a.standalone_question)} | ${a.sources.map(s => esc(s.id + " " + s.source)).join("; ")}</div>
+      ${a.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("")}</div>`);
   } catch (e) { $("chatlog").insertAdjacentHTML("beforeend", `<div class="msg warn">${esc(e.message)}</div>`); }
   $("chatlog").scrollTop = $("chatlog").scrollHeight;
 };
 $("question").addEventListener("keydown", e => { if (e.key === "Enter") $("ask").click(); });
+
+async function showDocs() {
+  const docs = await (await fetch("/v1/documents")).json();
+  const uploads = docs.filter(d => d.origin === "upload").map(d => d.filename);
+  $("docs").textContent = `${docs.length} documents indexed` + (uploads.length ? ` (uploaded: ${uploads.join(", ")})` : "");
+}
+$("upload").onclick = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/v1/documents", {method: "POST", body: form});
+  const data = await res.json();
+  if (!res.ok) { $("docs").textContent = `${data.error}: ${data.message}`; return; }
+  await showDocs();
+  if (data.notes.length) $("docs").textContent += " | " + data.notes.join("; ");
+};
+showDocs();
 </script>
 </body>
 </html>

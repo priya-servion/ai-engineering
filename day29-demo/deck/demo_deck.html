@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CXone Implementation Assistant - demo</title>
+<style>
+  :root { --ink: #16202a; --muted: #5b6b7b; --line: #d9e0e7; --bg: #f4f6f8; --accent: #0f7b8a; --accent2: #e0f1f3;
+          --warn: #a25b00; --ok: #2c7a3f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0d151c; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  #stage { position: absolute; width: 1280px; height: 720px; left: 50%; top: 50%; transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: #fff; padding: 56px 72px 64px; display: none; flex-direction: column; }
+  .slide.on { display: flex; }
+  .slide.dark { background: var(--ink); color: #fff; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 15px; color: var(--accent); font-weight: 600; }
+  .dark .kicker { color: #6fd0dc; }
+  h1 { font-size: 54px; line-height: 1.1; margin: 14px 0 18px; font-weight: 700; }
+  h2 { font-size: 38px; line-height: 1.15; margin: 10px 0 26px; font-weight: 700; }
+  p, li { font-size: 22px; line-height: 1.45; }
+  .sub { font-size: 26px; color: #b9c7d3; max-width: 900px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 16px; }
+  ul.clean { list-style: none; padding: 0; margin: 0; }
+  ul.clean li { padding: 10px 0 10px 30px; position: relative; }
+  ul.clean li::before { content: ""; position: absolute; left: 4px; top: 21px; width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; background: #fff; }
+  .card h3 { margin: 0 0 8px; font-size: 24px; }
+  .card p { font-size: 19px; margin: 0; color: #334452; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .tile { background: var(--bg); border-radius: 12px; padding: 18px 20px; }
+  .tile b { display: block; font-size: 36px; color: var(--accent); }
+  .tile span { font-size: 16px; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .before { border-left: 5px solid #c9d3dc; } .after { border-left: 5px solid var(--accent); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 15px; background: var(--accent2); color: var(--accent); }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .dark .foot { color: #7d8c99; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #fffbe8; color: #222;
+           padding: 14px 24px; font-size: 17px; line-height: 1.45; border-top: 3px solid #e0b100; display: none; z-index: 5; }
+  #hud { position: fixed; right: 14px; top: 10px; color: #8fa1b1; font-size: 13px; z-index: 6; }
+  #bar { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--accent); z-index: 4; transition: width .2s; }
+  .big { font-size: 120px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .flow { display: flex; align-items: stretch; gap: 10px; margin: 8px 0 26px; }
+  .flow div { flex: 1; background: var(--bg); border-radius: 10px; padding: 14px; font-size: 18px; text-align: center; }
+  .flow div b { display: block; font-size: 20px; color: var(--accent); margin-bottom: 4px; }
+  .arrow { flex: 0 0 18px !important; background: none !important; color: var(--muted); padding: 14px 0 !important; font-size: 22px !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide dark" data-section="Opening" data-minutes="0.25">
+  <div style="margin-top:110px">
+    <div class="kicker">FDE capstone - CXone Implementation Assistant</div>
+    <h1>From workshop notes to a CXone design<br>with a source for every line</h1>
+    <p class="sub">An AI assistant that drafts the implementation plan, so the consultant spends the day reviewing
+      and deciding instead of searching.</p>
+  </div>
+  <div class="foot"><span>FDE / AI Engineer program - day 29</span><span>arrow keys: next / back - N: notes - T: timer</span></div>
+  <aside>Open with the result, not the tool. "Every CXone project starts with the same week of work. I'll show you
+    that week happening in one request, and every line of it has a source you can check."</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-section="Problem" data-minutes="0.5">
+  <div class="kicker">The business problem</div>
+  <h2>Every CXone project starts with the same week</h2>
+  <div class="cols">
+    <ul class="clean">
+      <li>Workshop notes and a requirements document arrive in plain text</li>
+      <li>The consultant reads help pages, playbooks and old projects to turn them into a design</li>
+      <li>The result depends on who writes it: compliance points (card data, retention) are easy to miss</li>
+      <li>The same questions come up in every project: callback, bilingual skills, screen pop</li>
+    </ul>
+    <div class="card" style="background:var(--bg);border:none">
+      <h3>What the customer feels</h3>
+      <p>Slow start of every project, designs that vary by consultant, and questions that come back in week three
+        because something was missed in week one.</p>
+    </div>
+  </div>
+  <aside>Keep this short and concrete. The pain is time and inconsistency, not "lack of AI". If someone in the room
+    has written a CXone design, ask them how long the first draft took them.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-section="Solution" data-minutes="0.25">
+  <div class="kicker">The solution</div>
+  <h2>Requirements in, a cited implementation plan out</h2>
+  <div class="three">
+    <div class="card"><h3>Proposal</h3><p>Structured requirements, one recommendation each with what to configure,
+      the documents it is based on, open questions and a delivery checklist.</p></div>
+    <div class="card"><h3>Follow-up questions</h3><p>Ask in the same session. "What if they don't answer it?" is
+      understood in context and answered from the documents, or it says it doesn't know.</p></div>
+    <div class="card"><h3>Knowledge you can extend</h3><p>Upload a playbook and the next answer uses it. Remove it and
+      the answer goes away. Personal data in uploads is masked.</p></div>
+  </div>
+  <p class="muted" style="margin-top:30px">The consultant stays in charge: the assistant drafts and cites, a person
+    reviews and decides.</p>
+  <aside>Three capabilities, one sentence each. Don't explain how yet. Outcome: faster first draft, every
+    recommendation traceable, consistent across consultants.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-section="Architecture" data-minutes="1">
+  <div class="kicker">Architecture</div>
+  <h2 style="margin-bottom:14px">What happens behind one request</h2>
+  <svg viewBox="0 0 1136 470" width="1136" height="470">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6b7b"/></marker></defs>
+    <g font-size="17">
+      <rect x="0" y="190" width="150" height="80" rx="10" fill="#f4f6f8"/>
+      <text x="75" y="225" text-anchor="middle" font-weight="600">Web UI</text>
+      <text x="75" y="248" text-anchor="middle" fill="#5b6b7b" font-size="14">or any API client</text>
+
+      <rect x="200" y="150" width="200" height="160" rx="10" fill="#e0f1f3" stroke="#0f7b8a"/>
+      <text x="300" y="185" text-anchor="middle" font-weight="600">FastAPI</text>
+      <text x="300" y="212" text-anchor="middle" font-size="14" fill="#33505a">contract: pydantic schemas</text>
+      <text x="300" y="234" text-anchor="middle" font-size="14" fill="#33505a">request ids, error bodies</text>
+      <text x="300" y="256" text-anchor="middle" font-size="14" fill="#33505a">input guard: injection</text>
+      <text x="300" y="278" text-anchor="middle" font-size="14" fill="#33505a">+ personal data masking</text>
+
+      <rect x="460" y="40" width="300" height="250" rx="10" fill="#fff" stroke="#0f7b8a" stroke-width="2"/>
+      <text x="610" y="70" text-anchor="middle" font-weight="600">LangGraph workflow</text>
+      <g font-size="15">
+        <rect x="480" y="88" width="120" height="36" rx="6" fill="#f4f6f8"/><text x="540" y="111" text-anchor="middle">analyze</text>
+        <rect x="620" y="88" width="120" height="36" rx="6" fill="#f4f6f8"/><text x="680" y="111" text-anchor="middle">gather</text>
+        <rect x="480" y="148" width="120" height="36" rx="6" fill="#f4f6f8"/><text x="540" y="171" text-anchor="middle">draft</text>
+        <rect x="620" y="148" width="120" height="36" rx="6" fill="#f4f6f8"/><text x="680" y="171" text-anchor="middle">validate</text>
+        <rect x="550" y="214" width="120" height="36" rx="6" fill="#f4f6f8"/><text x="610" y="237" text-anchor="middle">finalize</text>
+        <path d="M600,106 L618,106" stroke="#5b6b7b" marker-end="url(#a)"/>
+        <path d="M680,124 L560,146" stroke="#5b6b7b" marker-end="url(#a)"/>
+        <path d="M600,166 L618,166" stroke="#5b6b7b" marker-end="url(#a)"/>
+        <path d="M680,184 L640,212" stroke="#5b6b7b" marker-end="url(#a)"/>
+        <text x="610" y="275" text-anchor="middle" font-size="13" fill="#5b6b7b">vague or off-topic -> questions; issues -> redraft once</text>
+      </g>
+
+      <rect x="830" y="20" width="300" height="110" rx="10" fill="#f4f6f8"/>
+      <text x="980" y="52" text-anchor="middle" font-weight="600">RAG: CXone knowledge base</text>
+      <text x="980" y="77" text-anchor="middle" font-size="14" fill="#5b6b7b">Chroma + MiniLM, keyword fallback</text>
+      <text x="980" y="99" text-anchor="middle" font-size="14" fill="#5b6b7b">upload / list / delete documents</text>
+
+      <rect x="830" y="150" width="300" height="100" rx="10" fill="#f4f6f8"/>
+      <text x="980" y="182" text-anchor="middle" font-weight="600">MCP server (day 16)</text>
+      <text x="980" y="207" text-anchor="middle" font-size="14" fill="#5b6b7b">search_documents, get_checklist</text>
+      <text x="980" y="229" text-anchor="middle" font-size="14" fill="#5b6b7b">stdio, allowlisted, read-only</text>
+
+      <rect x="830" y="270" width="300" height="80" rx="10" fill="#f4f6f8"/>
+      <text x="980" y="302" text-anchor="middle" font-weight="600">Groq LLMs</text>
+      <text x="980" y="326" text-anchor="middle" font-size="14" fill="#5b6b7b">Llama 70B drafting, 8B rewriting</text>
+
+      <rect x="460" y="330" width="300" height="80" rx="10" fill="#f4f6f8"/>
+      <text x="610" y="362" text-anchor="middle" font-weight="600">SQLite</text>
+      <text x="610" y="386" text-anchor="middle" font-size="14" fill="#5b6b7b">sessions, history, proposals, documents</text>
+
+      <rect x="200" y="360" width="200" height="90" rx="10" fill="#fff" stroke="#c9d3dc"/>
+      <text x="300" y="390" text-anchor="middle" font-weight="600">Reliability</text>
+      <text x="300" y="413" text-anchor="middle" font-size="14" fill="#5b6b7b">timeouts, retries, fallbacks</text>
+      <text x="300" y="434" text-anchor="middle" font-size="14" fill="#5b6b7b">output guard on answers</text>
+
+      <path d="M150,230 L198,230" stroke="#5b6b7b" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M400,200 L458,170" stroke="#5b6b7b" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M400,280 L458,350" stroke="#5b6b7b" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M760,95 L828,75" stroke="#5b6b7b" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M760,150 L828,200" stroke="#5b6b7b" stroke-width="2" marker-end="url(#a)"/>
+      <path d="M760,230 L828,300" stroke="#5b6b7b" stroke-width="2" marker-end="url(#a)"/>
+    </g>
+  </svg>
+  <aside>Walk left to right, one sentence per box. FastAPI is the contract and the guard. The workflow is a graph:
+    analyze, then gather runs the knowledge base search and the MCP tools at the same time, draft, validate (send
+    back once if a citation or requirement is wrong), finalize. RAG answers "what does CXone guidance say", MCP gives
+    the delivery checklist, Groq writes. History lives in our database, not in the agent. Full talk track:
+    ARCHITECTURE_WALKTHROUGH.md.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-section="Architecture" data-minutes="1">
+  <div class="kicker">Technical implementation</div>
+  <h2>Decisions that made it work</h2>
+  <table>
+    <tr><th style="width:32%">Decision</th><th>Why</th></tr>
+    <tr><td><b>The graph checks the model</b></td><td>Validate removes citations and requirement ids that don't exist,
+      and sends the draft back once. The model can't invent a source that reaches the user.</td></tr>
+    <tr><td><b>Every LLM step has a fallback</b></td><td>Rate limit or timeout: a rule-based analysis and a draft quoted
+      from the sources, marked "partial". The demo works even if Groq is slow.</td></tr>
+    <tr><td><b>Reuse, not copy</b></td><td>Day 16 MCP server unchanged over stdio; day 21 security and day 23 retries
+      imported. One fix helps every project that uses them.</td></tr>
+    <tr><td><b>History outside the agent</b></td><td>Sessions in SQLite; follow-ups rewritten into standalone
+      questions before search, so "what if they don't answer it?" finds the callback section.</td></tr>
+    <tr><td><b>Say "I don't know"</b></td><td>Below a relevance threshold the answer is "not in our documents", not a
+      guess.</td></tr>
+  </table>
+  <aside>Pick two of these to talk about, depending on the audience. Challenges worth naming: MCP SDK v2 API
+    differences, keyword search that matched off-topic questions (fixed with a relevance rule), and personal data
+    that reached the LLM until day 28 caught it.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide dark" data-section="Demo" data-minutes="3">
+  <div class="kicker">Live demo - 3 minutes</div>
+  <h1 style="margin-top:60px">A retail customer, 150 agents,<br>calls and chat, Salesforce</h1>
+  <div class="cols" style="margin-top:20px">
+    <ul class="clean" style="color:#dfe8ef">
+      <li>Paste the workshop notes, get the proposal</li>
+      <li>Ask two follow-up questions in the same session</li>
+      <li>Upload a playbook, ask again</li>
+    </ul>
+    <p class="sub" style="font-size:22px">Watch for: the sources under every recommendation, the open questions
+      it asks back, and the answer to a question our documents don't cover.</p>
+  </div>
+  <aside>Switch to the browser (localhost:8000). Script: DEMO_SCRIPT.md, text to paste: demo/workshop_notes.txt.
+    Say what to look for BEFORE clicking. If the live call fails: say so, show day27-capstone/results/demo_retail_voice_chat.md
+    or the screenshots, and carry on; don't debug in front of the audience.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-section="Quality" data-minutes="1">
+  <div class="kicker">Testing, security, reliability</div>
+  <h2>Tested end to end, and honest about it</h2>
+  <div class="tiles">
+    <div class="tile"><b data-m="acceptance">-</b><span>acceptance scenarios passed</span></div>
+    <div class="tile"><b data-m="security">-</b><span>security cases passed</span></div>
+    <div class="tile"><b data-m="defects">-</b><span>defects found / critical + high fixed</span></div>
+    <div class="tile"><b data-m="regression">-</b><span>regression: earlier days' test folders passing</span></div>
+    <div class="tile"><b data-m="retrieval">-</b><span>retrieval hit rate (golden questions)</span></div>
+    <div class="tile"><b data-m="latency">-</b><span>average time per proposal</span></div>
+    <div class="tile"><b data-m="judge">-</b><span>LLM judge agreement with human labels</span></div>
+    <div class="tile"><b data-m="cost">-</b><span>LLM cost per design (day 26 estimate)</span></div>
+  </div>
+  <p class="small muted">Controls: injection screening, personal data masking in input and uploads, output guard on
+    answers, MCP tool allowlist, retries + fallbacks. <span data-m="mode"></span></p>
+  <aside>Numbers come from day 28 (run update_deck.py after the validation run). Say which mode they are from:
+    offline numbers prove the plumbing, live numbers show answer quality. Mention the 5 critical/high defects
+    found and fixed, e.g. personal data reaching the LLM.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-section="Contribution" data-minutes="1">
+  <div class="kicker">My technical contribution</div>
+  <h2>What I built, and where to see it</h2>
+  <table>
+    <tr><th style="width:24%">Component</th><th>What I did</th><th style="width:22%">Evidence</th></tr>
+    <tr><td>Integration</td><td>Connected FastAPI, LangGraph, RAG, MCP, sessions and the UI into one app; wrote the API contract</td><td>day27-capstone, API.md</td></tr>
+    <tr><td>RAG</td><td>Ingestion, chunking, Chroma + keyword fallback, upload / delete, relevance threshold</td><td>days 7-11, 20, 27</td></tr>
+    <tr><td>Agents + MCP</td><td>LangGraph workflow with validation loop; MCP server and its client</td><td>days 13-18, 16</td></tr>
+    <tr><td>Security + reliability</td><td>Injection, PII, output guard, retries, timeouts, fallbacks</td><td>days 21-23</td></tr>
+    <tr><td>Delivery</td><td>Docker images, CI pipeline, system design</td><td>days 24-26</td></tr>
+    <tr><td>Validation</td><td>Golden sets, judge, regression; found 13 defects, fixed the 5 critical / high</td><td>day28-validation</td></tr>
+  </table>
+  <aside>Individual contribution with evidence: every row is a folder and a commit in the repo. Details and issues
+    resolved: CONTRIBUTIONS.md. If you present as a team, each person takes their own rows.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-section="Value" data-minutes="1">
+  <div class="kicker">Business value</div>
+  <h2>Less searching, more deciding</h2>
+  <div class="cols">
+    <div>
+      <div class="card before" style="margin-bottom:16px"><h3>Today</h3><p>Read notes, search help pages and
+        playbooks, write the design by hand, find the gaps in the next workshop.</p></div>
+      <div class="card after"><h3>With the assistant</h3><p>A cited first draft from one request, open questions
+        for the next workshop, a delivery checklist, answers while configuring.</p></div>
+    </div>
+    <div>
+      <ul class="clean">
+        <li>Faster start of every project</li>
+        <li>Same quality whoever writes it: every recommendation shows its source</li>
+        <li>Fewer missed compliance points (card data, retention, SSO)</li>
+        <li>Knowledge owners improve answers by adding documents, no code change</li>
+      </ul>
+      <p class="small muted">Hours saved = designs per month x (hours for a manual first draft - hours to review the
+        assistant's draft). Fill in your team's numbers: BUSINESS_VALUE.md.</p>
+    </div>
+  </div>
+  <aside>Talk in the customer's terms: time to first design, consistency, fewer surprises later. Use a real
+    figure from your team for the manual draft time if you have one; otherwise present the formula, not an
+    invented number.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-section="Value" data-minutes="0.5">
+  <div class="kicker">Limitations and next steps</div>
+  <h2>What it doesn't do yet</h2>
+  <div class="cols">
+    <ul class="clean">
+      <li>Sample knowledge base: 9 documents written for training, not official NICE documentation</li>
+      <li>No login yet: anyone with a session id can read it</li>
+      <li>Masking finds emails, phones, cards, titled names; not every name or address</li>
+      <li>One instance (SQLite, local Chroma); MCP server started per request</li>
+    </ul>
+    <ul class="clean">
+      <li>Next: real CXone documentation and playbooks</li>
+      <li>SSO and per-user sessions, rate limiting</li>
+      <li>Read-only CXone tenant tools for gap analysis (day 26 design)</li>
+      <li>Validation in CI on every change; grow the golden set from pilot feedback</li>
+    </ul>
+  </div>
+  <aside>Say the limits before someone asks. It builds trust. Full list: day28-validation/LIMITATIONS.md.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide dark" data-section="Close" data-minutes="0.25">
+  <div style="margin-top:150px">
+    <div class="kicker">Summary</div>
+    <h1>The first CXone design in one request,<br>with a source for every line</h1>
+    <p class="sub">Questions?</p>
+  </div>
+  <div class="foot"><span>Repo: ai-engineer-program - day27-capstone, day28-validation, day29-demo</span><span></span></div>
+  <aside>End on the one sentence you want them to remember. Then questions. Backup slides follow.</aside>
+</section>
+
+<!-- backup -->
+<section class="slide" data-section="Backup" data-minutes="0">
+  <div class="kicker">Backup - API contract</div>
+  <h2>Endpoints</h2>
+  <table>
+    <tr><th>Endpoint</th><th>What it does</th></tr>
+    <tr><td>POST /v1/proposals</td><td>Requirements -> analyze, retrieve + MCP, draft, validate -> proposal with references</td></tr>
+    <tr><td>POST /v1/chat</td><td>Follow-up in a session; rewritten into a standalone question; cited answer or "not covered"</td></tr>
+    <tr><td>POST / GET / DELETE /v1/documents</td><td>Manage the knowledge base; uploads screened and masked</td></tr>
+    <tr><td>GET /v1/sessions/{id}</td><td>History and proposals of a session</td></tr>
+    <tr><td>GET /v1/tools</td><td>Tools offered by the MCP server (read-only)</td></tr>
+    <tr><td>Errors</td><td>Always {error, message, request_id}: invalid_input, rejected_input, upload_rejected, *_not_found</td></tr>
+  </table>
+  <aside>Only if asked. Full contract: day27-capstone/API.md and /docs.</aside>
+</section>
+
+<section class="slide" data-section="Backup" data-minutes="0">
+  <div class="kicker">Backup - defects found in validation</div>
+  <h2>Critical and high defects, all fixed</h2>
+  <table>
+    <tr><th>Id</th><th>Severity</th><th>Defect</th></tr>
+    <tr><td>DEF-01</td><td>Critical</td><td>Personal data in the requirements was sent to the LLM and stored</td></tr>
+    <tr><td>DEF-04</td><td>Critical</td><td>Chat answers were not checked (prompt leak, external links)</td></tr>
+    <tr><td>DEF-02</td><td>High</td><td>A non contact centre request came back "completed"</td></tr>
+    <tr><td>DEF-07</td><td>High</td><td>Personal data from uploaded documents was shown in answers</td></tr>
+    <tr><td>DEF-11</td><td>High</td><td>Any tool name was passed to the MCP server</td></tr>
+  </table>
+  <p class="small muted">Open: 2 low, offline / keyword mode only. Log: day28-validation/DEFECT_LOG.md.</p>
+  <aside>Use this if someone asks "what did testing find?". Good story: the PII leak would not have been seen in a
+    demo, only in a test that records what the model is sent.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="hud"></div>
+<div id="bar"></div>
+<script src="metrics.js"></script>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+let i = Math.max(0, Math.min(slides.length - 1, parseInt(location.hash.slice(1) || "1", 10) - 1));
+let showNotes = false, timerStart = null;
+
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720);
+  document.getElementById("stage").style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+function plan(upTo) {      // planned minutes before slide upTo
+  return slides.slice(0, upTo).reduce((t, s) => t + parseFloat(s.dataset.minutes || 0), 0);
+}
+function hud() {
+  const s = slides[i];
+  let text = `${i + 1} / ${slides.length} - ${s.dataset.section}`;
+  if (timerStart) {
+    const used = (Date.now() - timerStart) / 60000;
+    const fmt = m => `${Math.floor(m)}:${String(Math.round((m % 1) * 60)).padStart(2, "0")}`;
+    text += ` - ${fmt(used)} used, plan ${fmt(plan(i))}-${fmt(plan(i + 1))}`;
+  }
+  document.getElementById("hud").textContent = text;
+}
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle("on", k === i));
+  const aside = slides[i].querySelector("aside");
+  document.getElementById("notes").textContent = aside ? aside.textContent.replace(/\s+/g, " ").trim() : "";
+  document.getElementById("notes").style.display = showNotes ? "block" : "none";
+  document.getElementById("bar").style.width = `${(i + 1) / slides.length * 100}%`;
+  history.replaceState(null, "", `#${i + 1}`);
+  hud();
+}
+document.querySelectorAll("aside").forEach(a => a.style.display = "none");
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; show(i); }
+  else if (e.key.toLowerCase() === "t") { timerStart = timerStart ? null : Date.now(); hud(); }
+  else if (e.key.toLowerCase() === "f") document.documentElement.requestFullscreen?.();
+});
+document.getElementById("stage").addEventListener("click", () => show(i + 1));
+setInterval(hud, 1000);
+addEventListener("resize", fit);
+
+// metrics from day 28 (metrics.js is written by update_deck.py)
+const M = window.METRICS || {};
+document.querySelectorAll("[data-m]").forEach(el => {
+  const v = M[el.dataset.m];
+  if (v !== undefined && v !== null) el.textContent = v;
+  else if (el.tagName === "B") el.textContent = "n/a";
+});
+if (!window.METRICS) document.querySelector("[data-m=mode]").textContent = "Run update_deck.py to fill in the numbers.";
+fit();
+show(i);
+</script>
+</body>
+</html>
