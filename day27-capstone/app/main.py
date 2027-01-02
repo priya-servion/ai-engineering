@@ -23,19 +23,19 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 from reliability import tracking
-from reliability.errors import ReliabilityError
 
 from app import db, proposals
 from app.config import ConfigError
-from app.guard import InputRejected, check_input
+from app.guard import InputRejected, check_input, mask_text
 from app.knowledge import MAX_UPLOAD_BYTES, UploadRejected
 from app.mcp_tools import ToolsUnavailable
 from app.services import get_services
-from app.schemas import (ChatIn, ChatOut, DocumentOut, ErrorOut, ProposalIn, ProposalOut, RequirementSpec,
-                         RequirementsIn, SessionCreate, SessionDetail, SessionOut)
-from app.workflow import ANALYZE_PROMPT, rule_based_spec
+from app.schemas import (ChatIn, ChatOut, DeletedOut, DocumentOut, ErrorOut, ProposalIn, ProposalOut,
+                         RequirementSpec, RequirementsIn, SessionCreate, SessionDetail, SessionOut)
+from app.workflow import analyze_requirements
 
 VERSION = "1.0.0"
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -110,7 +110,7 @@ def session_or_new(session_id, title=""):
         if not db.get_session(session_id):
             raise ApiError(404, "session_not_found", f"No session {session_id}.")
         return session_id
-    return db.create_session(title)["session_id"]
+    return db.create_session(mask_text(title))["session_id"]       # the title can hold a name too
 
 
 # ---------- UI + health ----------
@@ -128,7 +128,7 @@ def health():
 def ready():
     s = services()
     settings = s["settings"]
-    checks = {"llm_mode": settings.llm_mode, "retriever": s["kb"].mode, "chunks": len(db.all_chunks()),
+    checks = {"llm_mode": settings.llm_mode, "retriever": s["kb"].mode, "chunks": db.count_chunks(),
               "documents": len(db.documents()), "mcp_server_found": settings.mcp_server.exists()}
     ok = checks["chunks"] > 0
     return JSONResponse({"status": "ready" if ok else "not_ready", "checks": checks}, status_code=200 if ok else 503)
@@ -138,7 +138,7 @@ def ready():
 @app.post("/v1/sessions", response_model=SessionOut, status_code=201)
 def create_session(body: SessionCreate):
     services()
-    return db.create_session(body.title)
+    return db.create_session(mask_text(body.title))
 
 
 @app.get("/v1/sessions/{session_id}", response_model=SessionDetail, responses=ERRORS)
@@ -152,17 +152,13 @@ def get_session(session_id: str):
 
 # ---------- requirements + proposals ----------
 @app.post("/v1/requirements/analyze", response_model=RequirementSpec, responses=ERRORS)
-def analyze(body: RequirementsIn):
+def analyze(body: RequirementsIn, request: Request, response: Response):
     s = services()
     text, _ = screen_input(body.requirements, "requirements text")
-    if s["llm"].offline:
-        return rule_based_spec(text)
-    try:
-        spec = s["llm"].structured("analyze", RequirementSpec, ANALYZE_PROMPT, f"Customer text:\n{text}")
-    except ReliabilityError:
-        spec = rule_based_spec(text)
-    for i, req in enumerate(spec.requirements, 1):
-        req.id = f"REQ-{i}"
+    spec, note, fell_back = analyze_requirements(s["llm"], text)
+    response.headers["X-Analysis"] = "rule-based" if fell_back or s["llm"].offline else "llm"
+    if fell_back:
+        log.warning("request_id=%s analyze: %s", request.state.request_id, note)
     return spec
 
 
@@ -203,7 +199,8 @@ async def upload_document(file: UploadFile):
     s = services()
     data = await file.read(MAX_UPLOAD_BYTES + 1)     # DEF-10: never more than the limit in memory
     try:
-        doc, notes = s["kb"].add_document(file.filename or "upload.txt", data)
+        # embedding and SQLite are blocking: run them off the event loop so other requests aren't held up
+        doc, notes = await run_in_threadpool(s["kb"].add_document, file.filename or "upload.txt", data)
     except UploadRejected as e:
         raise ApiError(422, "upload_rejected", str(e)) from None
     if notes:
@@ -217,7 +214,7 @@ def list_documents():
     return db.documents()
 
 
-@app.delete("/v1/documents/{document_id}", responses={**ERRORS, 409: {"model": ErrorOut}})
+@app.delete("/v1/documents/{document_id}", response_model=DeletedOut, responses={**ERRORS, 409: {"model": ErrorOut}})
 def delete_document(document_id: str):
     s = services()
     doc = db.document(document_id)

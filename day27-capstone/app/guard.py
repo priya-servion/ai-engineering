@@ -36,6 +36,11 @@ def check_input(text, what):
     return masked, notes
 
 
+def mask_text(text):
+    """Personal data replaced by placeholders, nothing else changed (short fields such as titles)."""
+    return pii.redact(text)[0] if text else text
+
+
 def mask_document(text):
     """Personal data in an uploaded document is masked before it is indexed (DEF-07)."""
     masked, mapping = pii.redact(text)

@@ -170,6 +170,21 @@ def delivery_plan(spec, request_text):
     return calls
 
 
+def analyze_requirements(llm, text):
+    """(spec, note, fell_back). Used by the workflow node and by POST /v1/requirements/analyze."""
+    if llm.offline:
+        spec, note, fell_back = rule_based_spec(text), "rule-based (offline mode)", False
+    else:
+        try:
+            spec, note, fell_back = llm.structured("analyze", RequirementSpec, ANALYZE_PROMPT,
+                                                   f"Customer text:\n{text}"), "LLM", False
+        except ReliabilityError as e:
+            spec, note, fell_back = rule_based_spec(text), f"LLM failed ({e.kind}), rule-based spec used", True
+    for i, req in enumerate(spec.requirements, 1):      # ids are ours, not the model's
+        req.id = f"REQ-{i}"
+    return spec, note, fell_back
+
+
 # ---------- the graph ----------
 class Workflow:
     def __init__(self, kb, llm, tools, top_k=3):
@@ -199,17 +214,9 @@ class Workflow:
     # --- nodes ---
     def analyze(self, state):
         start, update = time.perf_counter(), {}
-        if self.llm.offline:
-            spec, note = rule_based_spec(state["request_text"]), "rule-based (offline mode)"
-        else:
-            try:
-                spec, note = self.llm.structured("analyze", RequirementSpec, ANALYZE_PROMPT,
-                                                 f"Customer text:\n{state['request_text']}"), "LLM"
-            except ReliabilityError as e:
-                spec, note = rule_based_spec(state["request_text"]), f"LLM failed ({e.kind}), rule-based spec used"
-                update["fallbacks"] = [f"requirement analysis: {note}"]
-        for i, req in enumerate(spec.requirements, 1):      # ids are ours, not the model's
-            req.id = f"REQ-{i}"
+        spec, note, fell_back = analyze_requirements(self.llm, state["request_text"])
+        if fell_back:
+            update["fallbacks"] = [f"requirement analysis: {note}"]
         update.update(spec=spec, trace=[_step("analyze", start, f"{len(spec.requirements)} requirements, {note}")])
         return update
 

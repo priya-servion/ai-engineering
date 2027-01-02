@@ -146,6 +146,11 @@ class DocumentOut(BaseModel):
     notes: list[str] = []                       # upload only: duplicate, personal data masked
 
 
+class DeletedOut(BaseModel):
+    deleted: str
+    filename: str
+
+
 class ErrorOut(BaseModel):
     error: str
     message: str

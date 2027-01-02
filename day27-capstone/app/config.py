@@ -28,6 +28,13 @@ class Settings:
     top_k: int
 
 
+def _number(env, name, default, kind):
+    try:
+        return kind(env.get(name, default))
+    except ValueError:
+        raise ConfigError(f"{name} must be a number, got '{env.get(name)}'") from None
+
+
 def load_settings(env=os.environ):
     s = Settings(
         llm_mode=env.get("LLM_MODE", "groq").lower(),
@@ -38,9 +45,9 @@ def load_settings(env=os.environ):
         chroma_dir=Path(env.get("CHROMA_DIR", HERE / "data" / "chroma_db")),
         knowledge_dir=Path(env.get("KNOWLEDGE_DIR", HERE / "knowledge" / "cxone")),
         mcp_server=Path(env.get("MCP_SERVER", HERE.parent / "day16-mcp-server" / "server.py")),
-        mcp_timeout_s=float(env.get("MCP_TIMEOUT_S", "20")),
-        llm_timeout_s=float(env.get("LLM_TIMEOUT_S", "30")),
-        top_k=int(env.get("TOP_K", "3")),
+        mcp_timeout_s=_number(env, "MCP_TIMEOUT_S", "20", float),
+        llm_timeout_s=_number(env, "LLM_TIMEOUT_S", "30", float),
+        top_k=_number(env, "TOP_K", "3", int),
     )
     if s.llm_mode not in ("groq", "offline"):
         raise ConfigError(f"LLM_MODE must be groq or offline, got '{s.llm_mode}'")

@@ -173,6 +173,9 @@ class KnowledgeBase:
         """Index knowledge/cxone/*.md once (skips files whose content is already indexed)."""
         added = 0
         indexed = {d["filename"]: d["document_id"] for d in db.documents() if d["origin"] == "builtin"}
+        on_disk = {p.name for p in self.settings.knowledge_dir.glob("*.md")}
+        for name in set(indexed) - on_disk:          # the file was removed: so is its content
+            self.delete_document(indexed[name])
         for path in sorted(self.settings.knowledge_dir.glob("*.md")):
             data = path.read_bytes()
             if db.document_by_hash(hashlib.sha256(data).hexdigest()):

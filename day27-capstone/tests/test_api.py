@@ -73,6 +73,7 @@ def test_vague_request_needs_clarification():
 def test_analyze_only():
     r = client.post("/v1/requirements/analyze", json={"requirements": RETAIL})
     assert r.status_code == 200 and len(r.json()["requirements"]) >= 4
+    assert r.headers["X-Analysis"] == "rule-based"          # offline mode in the tests
 
 
 @pytest.mark.parametrize("body,error", [

@@ -16,6 +16,36 @@ UI (static/index.html) -> FastAPI (app/main.py)
                             '- SQLite (app/db.py): sessions, chat history, proposals, documents, chunks
 ```
 
+Version 1.0.0 (`GET /health`), released on day 30: changes in [CHANGELOG.md](CHANGELOG.md), release notes and
+code review in `../day30-handover`.
+
+## Documentation
+
+| Document | For |
+|---|---|
+| This README | Architecture, setup, tests, demo |
+| [API.md](API.md) | Endpoints, request and response shapes, errors, fallbacks |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| `../day26-system-design` | Requirements, HLD / LLD, threat model, cost, trade-offs |
+| `../day28-validation/LIMITATIONS.md` | Known limitations and open defects |
+| `../day30-handover/HANDOVER.md` | Where to change things, how to release, open items |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[Web UI / API client] --> API[FastAPI app/main.py]
+    API --> G[guard.py: screen and mask input]
+    G --> WF[LangGraph workflow]
+    WF --> A[analyze] --> GA[gather] --> D[draft] --> V[validate] --> F[finalize]
+    GA --> KB[(Knowledge base: Chroma or keyword)]
+    GA --> MCP[day 16 MCP server, stdio, read-only allowlist]
+    A & D --> LLM[Groq LLM, retries + rule-based fallback]
+    API --> CH[chat.py: rewrite, search, answer, output guard]
+    CH --> KB
+    API --> DB[(SQLite: sessions, history, proposals, documents)]
+```
+
 ## What is reused from earlier days
 
 Imported from their folders, not copied, so keep them next to this one:
@@ -111,3 +141,5 @@ allowlist, off-topic and partial status handling.
 - One SQLite file and an in-process Chroma index: fine for one instance, not for several replicas (day 26
   design uses a shared database and vector store for that).
 - No login. Day 26 lists SSO and per-user sessions as the next step.
+
+Full list: `../day28-validation/LIMITATIONS.md`.

@@ -23,7 +23,7 @@
   also wrapped as untrusted data in the prompt and answers go through the output guard, but the risk is not zero.
 - **The output guard removes all external links.** The allowed domains are the ones from day 21, so a correct
   link to the NICE help center would also be removed.
-- **No login.** Anyone who has a session id can read that session. Session ids are random (10 hex characters).
+- **No login.** Anyone who has a session id can read that session. Session ids are random (32 hex characters since the day 30 review).
   The day 26 design adds SSO and per-user sessions.
 - **No rate limiting** on the API, so one client can use up the Groq quota.
 - **One SQLite file and an in-process Chroma index.** Fine for one instance, not for several replicas.

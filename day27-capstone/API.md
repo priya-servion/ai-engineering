@@ -47,8 +47,8 @@ Response (`ProposalOut`, shortened):
 
 ```json
 {
-  "proposal_id": "prp_3f1c0a9b2e",
-  "session_id": "ses_8d02b4c71a",
+  "proposal_id": "prp_3f1c0a9b2e7d4c18a6b05e93f2d71c4a",
+  "session_id": "ses_8d02b4c71a6e4f0b9c13d5a827e6f0b3",
   "request_id": "it-retail-1",
   "status": "completed",
   "spec": {
@@ -98,10 +98,13 @@ Response (`ProposalOut`, shortened):
 
 Same `requirements` field as above. Returns only the `spec` part (`RequirementSpec`).
 
+The `X-Analysis` response header says which analysis answered: `llm`, or `rule-based` (offline mode, or the
+LLM failed and the fallback was used; the failure is logged with the request id).
+
 ## POST /v1/chat
 
 ```json
-{"session_id": "ses_8d02b4c71a", "question": "What happens if the customer doesn't answer it?"}
+{"session_id": "ses_8d02b4c71a6e4f0b9c13d5a827e6f0b3", "question": "What happens if the customer doesn't answer it?"}
 ```
 
 `question`: 3-1000 characters after removing leading and trailing spaces. Without `session_id` a new session is
@@ -109,7 +112,7 @@ started. Personal data in the question is masked as for proposals.
 
 ```json
 {
-  "session_id": "ses_8d02b4c71a",
+  "session_id": "ses_8d02b4c71a6e4f0b9c13d5a827e6f0b3",
   "request_id": "...",
   "answer": "... [R1]",
   "standalone_question": "What happens if the customer doesn't answer the callback?",
@@ -145,7 +148,7 @@ curl -F "file=@outbound_campaigns.md" http://localhost:8000/v1/documents
 indexing.
 
 - Uploading the same content again returns the existing document instead of indexing it twice.
-- `DELETE /v1/documents/{id}` -> `{"deleted": "doc_...", "filename": "..."}`.
+- `DELETE /v1/documents/{id}` -> `{"deleted": "doc_...", "filename": "..."}` (`DeletedOut`).
 - Built-in documents (`knowledge/cxone`) can't be deleted through the API (409); edit the files instead.
   They are re-indexed at the next start.
 

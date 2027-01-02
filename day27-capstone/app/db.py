@@ -34,7 +34,8 @@ def now():
 
 
 def new_id(prefix):
-    return f"{prefix}_{uuid.uuid4().hex[:10]}"
+    # the full 128-bit uuid: without a login, knowing a session id is what gives access to it
+    return f"{prefix}_{uuid.uuid4().hex}"
 
 
 def init(path):
@@ -148,6 +149,10 @@ def document_by_hash(sha256):
 
 def chunk_ids(doc_id):
     return [r["id"] for r in _read("SELECT id FROM chunks WHERE document_id = ?", (doc_id,))]
+
+
+def count_chunks():
+    return _read("SELECT COUNT(*) AS n FROM chunks")[0]["n"]
 
 
 def all_chunks():
